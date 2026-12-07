@@ -6,7 +6,7 @@
       "name": "@quits/workspace",
       "devDependencies": {
         "@types/node": "^22.10.2",
-        "invar-ts": "github:MartinPTielemans/invar-ts#v0.2.1",
+        "invar-ts": "^0.3.0",
         "knip": "6.41.0",
         "lefthook": "2.2.2",
         "nitro": "npm:nitro-nightly@3.0.1-20260309-141311-a2ee33b1",
@@ -1479,7 +1479,7 @@
 
     "internmap": ["internmap@2.0.3", "", {}, "sha512-5Hh7Y1wQbvY5ooGgPbDaL5iYLAPzMTUrjMulskHLH6wnv/A+1q5rgEaiuqEjB+oxGXIVZs1FF+R/KPN3ZSQYYg=="],
 
-    "invar-ts": ["invar-ts@github:MartinPTielemans/invar-ts#44be2a6", { "dependencies": { "typescript": "^5.8.2", "z3-solver": "^4.14.1" }, "bin": { "invar": "./dist/cli.js", "invar-ts": "./dist/cli.js" } }, "MartinPTielemans-invar-ts-44be2a6", "sha512-atK6Pa9Phhw7MvEActd5knEs8Ij7xDEy6fV+suCbgqKGNRY4b6TbruoVpsiOOgomnXskamh4Y2A+LQHI0qrjxg=="],
+    "invar-ts": ["invar-ts@0.3.0", "", { "dependencies": { "typescript": "^5.8.2", "z3-solver": "^4.14.1" }, "bin": { "invar": "dist/cli.js", "invar-ts": "dist/cli.js" } }, "sha512-lqICSMHjQzckt7JLyvbivDujDEqyAMRQ/MzGotWKIYY6GJ/k7Mid3ZGwmBdWEPW4v92gcwna0O/5sL3/SnWMbw=="],
 
     "ip-address": ["ip-address@10.7.3", "", {}, "sha512-A1kdq/tSb5QjvKvAMgIoEvDBIgL7qaqVP/jkvSwYYRZ9iEzvPpopxp2wQfu3SuZRHtpHNxMn8Fs0bS+gf5Xmwg=="],
 
