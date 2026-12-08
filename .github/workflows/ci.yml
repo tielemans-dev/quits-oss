@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ["v*"]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   merge_group:
@@ -95,6 +95,7 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bun run lint
+      - run: bun run verify:invariants
 
   typecheck:
     needs: paths
@@ -422,7 +423,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qui65?schema=public
       BETTER_AUTH_URL: http://127.0.0.1:3000
       BETTER_AUTH_SECRET: ci-example-secret-that-is-over-32-characters
-      QUI65_EVIDENCE: 'true'
+      QUI65_EVIDENCE: "true"
       QUI65_SCREENSHOTS: ${{ matrix.phase }}
       QUI65_CAPTURE_DIR: ${{ github.workspace }}/evidence/${{ matrix.phase }}
     steps:
