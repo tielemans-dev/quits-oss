@@ -10,6 +10,7 @@ import { defineFlow } from "invar-ts"
  */
 export const QuitsSettlementFlow = defineFlow({
   name: "Quits · Settlement & Credit-Note Ledger",
+  source: "apps/oss/src/domain/documents/settlement.ts#computeSettlement@sha256:d53a3bf63d10",
   states: ["sent", "paid", "credited"] as const,
   params: {
     invoiceTotal: { min: 1 },
@@ -46,6 +47,7 @@ export const QuitsSettlementFlow = defineFlow({
   transitions: (t) => ({
     allocateReceipt: t.on({
       from: ["sent", "paid"],
+      source: "apps/oss/src/domain/commands/settlements.ts#allocateReceipt@sha256:2ac925eaa783",
       args: { amount: "int" },
       guard: ({ s, d, args }) =>
         !s.receiptReversed &&
@@ -65,6 +67,7 @@ export const QuitsSettlementFlow = defineFlow({
 
     refundReceipt: t.on({
       from: ["sent", "paid", "credited"],
+      source: "apps/oss/src/domain/commands/settlements.ts#changeReceipt@sha256:fdad50e04402",
       args: { amount: "int" },
       guard: ({ s, d, args }) =>
         !s.receiptReversed && args.amount > 0 && args.amount <= d.available,
@@ -76,6 +79,7 @@ export const QuitsSettlementFlow = defineFlow({
 
     reverseReceipt: t.on({
       from: ["sent", "paid", "credited"],
+      source: "apps/oss/src/domain/commands/settlements.ts#changeReceipt@sha256:fdad50e04402",
       guard: ({ s }) => !s.receiptReversed && s.receiptAllocated === 0 && s.receiptRefunded === 0,
       apply: ({ s }) => ({
         ...s,
@@ -85,6 +89,7 @@ export const QuitsSettlementFlow = defineFlow({
 
     manualPayment: t.on({
       from: ["sent", "paid"],
+      source: "apps/oss/src/domain/commands/payments.ts#recordPayment@sha256:9f08d9d329fc",
       args: { amount: "int" },
       guard: ({ d, args }) => args.amount > 0 && args.amount <= d.balanceDue,
       apply: ({ s, d, args }) => {
@@ -99,6 +104,7 @@ export const QuitsSettlementFlow = defineFlow({
 
     issueCreditNote: t.on({
       from: ["sent", "paid"],
+      source: "apps/oss/src/domain/commands/credit-notes.ts#issueCreditNote@sha256:4761e33c0cdd",
       args: { amount: "int" },
       guard: ({ s, p, args }) =>
         args.amount > 0 && s.amountCredited + args.amount <= p.invoiceTotal,

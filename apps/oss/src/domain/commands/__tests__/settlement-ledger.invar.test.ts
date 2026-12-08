@@ -1,6 +1,7 @@
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
 import { afterAll, describe, expect, it } from "vitest"
+import { checkSourceAnchors } from "invar-ts"
 import { ConformanceError, assertTraceConforms, createConformanceTracker } from "invar-ts/test"
 import { shutdownZ3, verifyFlowFiles } from "invar-ts/verifier"
 import { Prisma } from "../../../../generated/prisma/client"
@@ -12,6 +13,7 @@ const FLOW_FILE = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "settlement-ledger.flow.ts",
 )
+const REPO_ROOT = path.resolve(path.dirname(FLOW_FILE), "../../../../../..")
 
 const NOW = new Date("2026-12-01T12:00:00Z")
 const DUE_DATE = new Date("2026-12-31T12:00:00Z")
@@ -149,6 +151,48 @@ describe("settlement & credit-note formal invariants (invar-ts)", () => {
     tracker.record("manualPayment", { args: { amount: 5000 }, observed: afterManual.snapshot })
 
     expect(tracker.state().s.status).toBe("paid")
+  })
+
+  it("verifies all AST source anchors against settlement, payment, and credit-note handlers", () => {
+    const anchors = checkSourceAnchors([FLOW_FILE], { cwd: REPO_ROOT })
+    expect(anchors.checked).toBe(6)
+    expect(anchors.ok).toBe(true)
+  })
+
+  it("hydrates persisted ledger state and enforces non-throwing tryStep guards", () => {
+    const hydrated = QuitsSettlementFlow.hydrate({
+      p: { invoiceTotal: 10000, receiptGross: 12000 },
+      s: {
+        status: "sent",
+        amountPaid: 4000,
+        amountCredited: 0,
+        receiptAllocated: 4000,
+        receiptRefunded: 2000,
+        receiptReversed: false,
+      },
+    })
+
+    // Reversal is disallowed once allocations or refunds exist
+    const reverseAttempt = QuitsSettlementFlow.tryStep(hydrated, "reverseReceipt")
+    expect(reverseAttempt.ok).toBe(false)
+    if (!reverseAttempt.ok) expect(reverseAttempt.reason).toBe("guard_rejected")
+
+    // Over-allocating beyond remaining balanceDue (6000) is rejected cleanly
+    const overAlloc = QuitsSettlementFlow.tryStep(hydrated, "allocateReceipt", {
+      args: { amount: 6001 },
+    })
+    expect(overAlloc.ok).toBe(false)
+
+    // Exact remaining allocation settles the invoice to "paid"
+    const settled = QuitsSettlementFlow.tryStep(hydrated, "allocateReceipt", {
+      args: { amount: 6000 },
+    })
+    expect(settled.ok).toBe(true)
+    if (settled.ok) {
+      expect(settled.next.s.status).toBe("paid")
+      expect(settled.derived.balanceDue).toBe(0)
+      expect(settled.derived.available).toBe(0)
+    }
   })
 
   it("flags production state drift if status or ledger values diverge from the proven spec", () => {
