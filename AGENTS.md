@@ -20,18 +20,6 @@ as open source.
   inside the app. Login and public document/payment routes remain standalone.
   Hosted-only UI requirements use cloud flags and extension points. Self-hosters
   get no hosted gates.
-- Prefer correctness and the smallest maintainable change. Make structural
-  improvements explicit; share duplicated logic rather than add local variants.
-
-## Glossary
-
-- OSS means the self-hostable runtime, not a claim about the license.
-- Hosted means the managed service consuming the published app artifact.
-- `apps/oss` is the TanStack Start app and published `@quits/oss` package.
-- `packages/contracts` holds schemas, branded identifiers, and DTOs only, with no
-  runtime side effects. `packages/shared` exposes helpers through explicit subpaths.
-- `scripts` holds shared repository automation and verification.
-- A ready head is a commit with green CI and enough verification for review.
 
 ## Ways to hurt yourself
 
@@ -86,16 +74,12 @@ behavior on those entries. Coverage does not require unrelated tests.
 - A worktree needs its own `DATABASE_URL`. When it borrows the main checkout's `.env`,
   `scripts/run-with-workspace-env.mjs` and `prisma.config.ts` drop that file's
   `DATABASE_URL`; worktree dev gets its own from `scripts/slot.mjs`.
-- Reuse existing UI components. When a task requires adding a shadcn component,
-  follow its current CLI instructions within the authorized dependency scope.
 
 ## Verifying
 
 Use the fast loop locally. CI owns the full lint, typecheck, test, build, and browser
 suites. Do not run a full suite or build to prove a small change.
 
-- For docs-only changes, run `git diff --check` and inspect the complete diff,
-  pointers, required sections, and changed-line budget. No runtime checks needed.
 - For behavior changes, run the smallest relevant failing test first, then only
   touched tests. From `apps/oss`, run `bunx --no-install vp test run -c
   vitest.config.ts <test-file>`. That unit config blanks `DATABASE_URL`, so Prisma
@@ -119,8 +103,6 @@ suites. Do not run a full suite or build to prove a small change.
 - On managed maintainer workstations, follow injected resource limits and queue
   instructions for heavy commands. External contributors use the repo-local
   commands above; no workstation-specific wrapper is required.
-- For packaging or CI changes, verify the affected local script and workflow
-  command paths. Report actual checks, omissions, and CI status separately.
 
 ## PR rules
 
@@ -157,9 +139,6 @@ suites. Do not run a full suite or build to prove a small change.
   `// copy-check: allow <rule-id> <reason>`. Reviewers: when a diff changes price, trial, non-VAT or B2B
   wording or behavior, check `docs/public-promises.md`.
 
-- Do not hardcode version strings in prose; use package metadata as the authority.
 - Keep plans, evidence dumps, research notes, scratch files, and PR-only assets
   out of git. Write local captures to `.artifacts/`; upload CI captures as job
   artifacts. The issue and merged PR hold the implementation record.
-- Document decisions, cross-cutting constraints, and traps the code does not
-  reveal. Rewrite or remove stale guidance rather than append a second account.
